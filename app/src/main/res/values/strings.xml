@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Leaf</string>
+    <string name="open_file">Open file</string>
+    <string name="recent">Recent</string>
+    <string name="just_now">Just now</string>
+    <string name="empty_title">Nothing opened yet</string>
+    <string name="empty_body">Open a PDF, Word, Excel or PowerPoint file, or plain text, Markdown and CSV.</string>
+    <string name="remove_recent">Remove %1$s from recent files</string>
+    <string name="back">Back</string>
+    <string name="share">Share</string>
+    <string name="find">Find in document</string>
+    <string name="find_hint">Find</string>
+    <string name="find_next">Next match</string>
+    <string name="find_previous">Previous match</string>
+    <string name="find_close">Close search</string>
+    <string name="loading">Opening document</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="choose_another">Choose another file</string>
+    <string name="error_legacy">This is an older Office file (.doc, .xls or .ppt) or a password-protected one. Save it as .docx, .xlsx or .pptx without a password, then open it again.</string>
+    <string name="error_password">This PDF is password-protected. Leaf can’t open protected PDFs.</string>
+    <string name="error_unsupported">Leaf can’t read this type of file.</string>
+    <string name="error_missing">This file was moved or deleted, or Leaf no longer has access to it. Open it again from your files.</string>
+    <string name="error_damaged">This file looks damaged and couldn’t be opened.</string>
+    <string name="error_too_large">This file is too large to open on this device.</string>
+    <string name="update_ready">Leaf %1$s is ready to install</string>
+    <string name="update_action">Update</string>
+    <string name="update_installing">Installing Leaf %1$s</string>
+    <string name="update_closes">Leaf closes when it’s done. Open it again to continue.</string>
+    <string name="update_failed">The last try didn’t work. You can try again.</string>
+    <string name="no_app">No app can open this link.</string>
+</resources>

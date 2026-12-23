@@ -1,0 +1,52 @@
+# Leaf
+
+A small document viewer for Android 8.0 and later. No ads or accounts, and your documents never leave the phone.
+
+**[Download the latest APK](https://github.com/tanvirCF/leaf/releases/latest)**
+
+| Format | What you get |
+|---|---|
+| PDF | Continuous scrolling, pinch and double-tap zoom |
+| DOCX | Text that reflows to the screen, with styles, lists, tables, images, links and footnotes |
+| XLSX | One tab per sheet, number and date formats, merged cells |
+| PPTX | Slides with theme colours, text, shapes, pictures and tables |
+| Markdown, CSV, text | Formatted text, tables or plain text |
+
+Search works in everything except PDF. Dark mode follows the system.
+
+## Not supported
+
+- Old `.doc`, `.xls` and `.ppt` files, and password-protected files
+- Charts, SmartArt, EMF/WMF pictures, and Word headers and footers
+- Editing
+
+## Updates
+
+When Leaf starts, it looks for a new version on this repository's Releases page, at most every six hours. It
+downloads the update and shows an **Update** button on the home screen. Android asks you to allow and confirm the
+first update; later ones can install without asking (Android 12 and later). This is the only thing Leaf uses the
+internet for.
+
+## Build
+
+Needs JDK 21 and the Android SDK (platform 37.2). Set `sdk.dir` in `local.properties`, then:
+
+    ./gradlew testDebugUnitTest assembleRelease
+
+The APK is written to `app/build/outputs/apk/release/`. Local builds are signed with your debug key and don't look
+for updates.
+
+## Release
+
+1. Raise `appVersion` in `gradle.properties`, for example to `1.2.0`.
+2. Commit and push to `main`.
+
+GitHub Actions runs the tests, builds and signs the APK, and publishes the release. Pushes that don't change the
+version are only tested. Signing uses the repository secrets `LEAF_KEYSTORE_BASE64` and `LEAF_KEYSTORE_PASSWORD`.
+Every release has to use the same key, or Android rejects the update.
+
+## Code
+
+- `doc/` turns files into something to show. Office and text formats become HTML; PDFs use Android's `PdfRenderer`.
+- `ui/` holds the Compose screens. HTML is shown in a WebView with JavaScript off.
+- `update/` finds, downloads and installs new versions.
