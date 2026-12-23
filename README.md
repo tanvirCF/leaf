@@ -1,8 +1,44 @@
-# Leaf
+<p align="center">
+  <img src="docs/logo.svg" width="128" alt="Leaf logo">
+</p>
 
-A small document viewer for Android 8.0 and later. No ads or accounts, and your documents never leave the phone.
+<h1 align="center">Leaf</h1>
 
-**[Download the latest APK](https://github.com/tanvirCF/leaf/releases/latest)**
+<p align="center">
+  A small document viewer for Android 8.0 and later.<br>
+  No ads or accounts, and your documents never leave the phone.
+</p>
+
+<p align="center">
+  <a href="https://github.com/tanvirCF/leaf/releases/latest"><b>Download the latest APK</b></a>
+</p>
+
+## Screenshots
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home screen with a list of recent files"></td>
+    <td align="center"><img src="docs/screenshots/pdf.png" width="240" alt="A PDF with its page number"></td>
+    <td align="center"><img src="docs/screenshots/word.png" width="240" alt="A Word document with a picture, lists and a table"></td>
+  </tr>
+  <tr>
+    <td align="center">Recent files</td>
+    <td align="center">PDF</td>
+    <td align="center">Word</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/excel.png" width="240" alt="An Excel sheet with column and row headings"></td>
+    <td align="center"><img src="docs/screenshots/powerpoint.png" width="240" alt="PowerPoint slides in one scrolling list"></td>
+    <td align="center"><img src="docs/screenshots/dark.png" width="240" alt="The Word document in dark mode"></td>
+  </tr>
+  <tr>
+    <td align="center">Excel</td>
+    <td align="center">PowerPoint</td>
+    <td align="center">Dark mode</td>
+  </tr>
+</table>
+
+## Formats
 
 | Format | What you get |
 |---|---|
@@ -50,3 +86,7 @@ Every release has to use the same key, or Android rejects the update.
 - `doc/` turns files into something to show. Office and text formats become HTML; PDFs use Android's `PdfRenderer`.
 - `ui/` holds the Compose screens. HTML is shown in a WebView with JavaScript off.
 - `update/` finds, downloads and installs new versions.
+
+## License
+
+[MIT](LICENSE)
