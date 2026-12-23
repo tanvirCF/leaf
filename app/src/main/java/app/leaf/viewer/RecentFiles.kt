@@ -6,11 +6,12 @@ import android.net.Uri
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import app.leaf.viewer.doc.DocKind
+import app.leaf.viewer.doc.Place
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-data class RecentFile(val uri: Uri, val name: String, val size: Long?, val kind: DocKind, val openedAt: Long)
+data class RecentFile(val uri: Uri, val name: String, val size: Long?, val kind: DocKind, val openedAt: Long, val place: Place? = null)
 
 /** Files the user has opened, newest first. Only files Leaf can reopen later are kept. */
 class RecentFiles(private val context: Context) {
@@ -23,6 +24,7 @@ class RecentFiles(private val context: Context) {
             RecentFile(
                 o.getString("uri").toUri(), o.getString("name"), if (o.has("size")) o.getLong("size") else null,
                 DocKind.entries.firstOrNull { it.name == o.getString("kind") } ?: DocKind.Text, o.getLong("openedAt"),
+                if (o.has("page")) Place(o.getInt("page"), o.getDouble("offset").toFloat()) else null,
             )
         }
     } catch (_: JSONException) {
@@ -31,9 +33,17 @@ class RecentFiles(private val context: Context) {
 
     fun add(file: RecentFile): List<RecentFile> {
         if (!keepAccess(file.uri)) return load()
-        val all = listOf(file) + load().filter { it.uri != file.uri }
+        val (same, others) = load().partition { it.uri == file.uri }
+        val all = listOf(file.copy(place = same.firstOrNull()?.place)) + others
         all.drop(LIMIT).forEach { releaseAccess(it.uri) }
         return save(all.take(LIMIT))
+    }
+
+    /** Remembers where the reader stopped, for files on the list. */
+    fun setPlace(uri: Uri, place: Place): List<RecentFile> {
+        val files = load()
+        if (files.none { it.uri == uri && it.place != place }) return files
+        return save(files.map { if (it.uri == uri) it.copy(place = place) else it })
     }
 
     fun remove(uri: Uri): List<RecentFile> {
@@ -46,7 +56,8 @@ class RecentFiles(private val context: Context) {
         for (f in files) {
             array.put(
                 JSONObject().put("uri", f.uri.toString()).put("name", f.name).putOpt("size", f.size)
-                    .put("kind", f.kind.name).put("openedAt", f.openedAt),
+                    .put("kind", f.kind.name).put("openedAt", f.openedAt)
+                    .putOpt("page", f.place?.page).putOpt("offset", f.place?.offset?.toDouble()),
             )
         }
         prefs.edit { putString(KEY, array.toString()) }

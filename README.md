@@ -42,17 +42,21 @@
 
 | Format | What you get |
 |---|---|
-| PDF | Continuous scrolling, pinch and double-tap zoom |
+| PDF | Continuous scrolling, pinch and double-tap zoom, search, text copying, links, go to page, password-protected files |
 | DOCX | Text that reflows to the screen, with styles, lists, tables, images, links and footnotes |
 | XLSX | One tab per sheet, number and date formats, merged cells |
 | PPTX | Slides with theme colours, text, shapes, pictures and tables |
 | Markdown, CSV, text | Formatted text, tables or plain text |
 
-Search works in everything except PDF. Dark mode follows the system.
+Search works in every format. Leaf reopens recent files where you stopped reading. Dark mode follows the system.
+
+In PDFs, search, copying, links and passwords need Android 15, or Android 12 to 14 with recent Google Play system
+updates. Passwords are never stored.
 
 ## Not supported
 
-- Old `.doc`, `.xls` and `.ppt` files, and password-protected files
+- Old `.doc`, `.xls` and `.ppt` files, and password-protected Office files
+- Some links inside a PDF, because Android doesn't report every kind
 - Charts, SmartArt, EMF/WMF pictures, and Word headers and footers
 - Editing
 
@@ -74,7 +78,7 @@ for updates.
 
 ## Release
 
-1. Raise `appVersion` in `gradle.properties`, for example to `1.2.0`.
+1. Raise `appVersion` in `gradle.properties`, for example to `1.3.0`.
 2. Commit and push to `main`.
 
 GitHub Actions runs the tests, builds and signs the APK, and publishes the release. Pushes that don't change the
@@ -83,7 +87,7 @@ Every release has to use the same key, or Android rejects the update.
 
 ## Code
 
-- `doc/` turns files into something to show. Office and text formats become HTML; PDFs use Android's `PdfRenderer`.
+- `doc/` turns files into something to show. Office and text formats become HTML; PDFs use Android's `PdfRenderer`, through `PdfEngine`.
 - `ui/` holds the Compose screens. HTML is shown in a WebView with JavaScript off.
 - `update/` finds, downloads and installs new versions.
 

@@ -37,4 +37,19 @@ class PptxConverterTest {
         has("Logo")
         assertFalse("Prompt" in html || "Click to edit" in html)
     }
+
+    @Test fun `a shape that is a line is drawn as one`() {
+        val shape = "<p:sp><p:spPr>${xfrm(100, 100, 500, 0)}<a:prstGeom prst='line'/><a:ln w='10'><a:solidFill><a:srgbClr val='7F59AE'/></a:solidFill><a:headEnd type='oval'/></a:ln></p:spPr></p:sp>"
+        val html = html(
+            office(
+                "ppt/presentation.xml",
+                "ppt/presentation.xml" to "<p:presentation $NS><p:sldIdLst><p:sldId id='256' r:id='s'/></p:sldIdLst><p:sldSz cx='1000' cy='500'/></p:presentation>",
+                "ppt/_rels/presentation.xml.rels" to rels(Triple("s", "slide", "slides/slide1.xml")),
+                "ppt/slides/slide1.xml" to tree("sld", shape),
+            ),
+        )
+        assertTrue(html, "<line x1=0 y1=50 x2=100 y2=50 stroke=\"rgb(127,89,174)\"" in html)
+        assertTrue(html, "<line x1=0 y1=50 x2=0 y2=50 stroke=\"rgb(127,89,174)\" stroke-linecap=round" in html)
+        assertFalse(html, "box-shadow" in html)
+    }
 }

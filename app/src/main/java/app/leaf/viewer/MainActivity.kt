@@ -50,12 +50,17 @@ class MainActivity : ComponentActivity() {
                     val leave = { if (fromOtherApp) finish() else model.close() }
                     BackHandler(onBack = leave)
                     ViewerScreen(
-                        open, onBack = leave, onShare = { share(open.uri) }, onChooseAnother = pick,
+                        open, onBack = leave, onUnlock = model::unlock, onShare = { share(open.uri) }, onChooseAnother = pick,
                         onLink = ::openLink, onRenderingFailed = model::renderingFailed,
                     )
                 }
             }
         }
+    }
+
+    override fun onPause() {
+        model.savePlace()
+        super.onPause()
     }
 
     private fun share(uri: Uri) {

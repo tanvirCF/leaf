@@ -258,12 +258,19 @@ internal class PptxConverter(private val pkg: OoxmlPackage) {
 
         val css = StringBuilder(position(frame))
         val geometry = props.firstNotNullOfOrNull { it.child("prstGeom") }?.attr("prst")
+        // Shapes without text skip the text padding, which would stretch thin lines and bars.
+        val body = e.child("txBody")?.takeIf { it.find("t") != null }
+        val isLine = geometry == "line" || geometry == "straightConnector1"
+        if (isLine) {
+            connector(e, t)
+            if (body == null) return
+        }
         val outline = props.firstNotNullOfOrNull { it.child("custGeom") }?.let(::customPath)
         val paint = props.firstNotNullOfOrNull { p ->
             if (p.child("noFill") != null) "" else fill(p)
         } ?: e.path("style", "fillRef")?.takeIf { it.attr("idx") != "0" }?.let(::color)
         val line = props.firstNotNullOfOrNull { it.child("ln") }
-        val lineColor = if (line?.child("noFill") != null) null
+        val lineColor = if (isLine || line?.child("noFill") != null) null
         else line?.child("solidFill")?.let(::color) ?: e.path("style", "lnRef")?.takeIf { it.attr("idx") != "0" }?.let(::color)
         val lineWidth = cq((line?.intAttr("w") ?: 9525).toDouble())
 
@@ -280,8 +287,6 @@ internal class PptxConverter(private val pkg: OoxmlPackage) {
             if (lineColor != null) css.append("box-shadow:inset 0 0 0 $lineWidth $lineColor;")
         }
 
-        // Shapes without text skip the text padding, which would stretch thin lines and bars.
-        val body = e.child("txBody")?.takeIf { it.find("t") != null }
         val bodyProps = chain.mapNotNull { it.path("txBody", "bodyPr") }
         fun bodyAttr(name: String) = bodyProps.firstNotNullOfOrNull { it.attr(name) }
         if (body != null) {
@@ -343,10 +348,21 @@ internal class PptxConverter(private val pkg: OoxmlPackage) {
         val f = e.path("spPr", "xfrm")?.let { frame(it, t) } ?: return
         val line = e.path("spPr", "ln")
         if (line?.child("noFill") != null) return
-        val stroke = line?.child("solidFill")?.let(::color) ?: e.path("style", "lnRef")?.let(::color) ?: "currentColor"
-        val down = f.flipH == f.flipV
+        val stroke = line?.child("solidFill")?.let(::color) ?: line?.child("gradFill")?.let(::stops)?.firstOrNull()?.second
+            ?: e.path("style", "lnRef")?.takeIf { it.attr("idx") != "0" }?.let(::color) ?: return
+        val lineWidth = (line?.intAttr("w") ?: 9525).toDouble()
+        // A level line sits in the middle of its box, which is never less than a pixel high.
+        val x = if (f.w <= 0) 50 to 50 else if (f.flipH) 100 to 0 else 0 to 100
+        val y = if (f.h <= 0) 50 to 50 else if (f.flipV) 100 to 0 else 0 to 100
+        fun draw(x1: Int, y1: Int, x2: Int, y2: Int, width: String) = out.append(
+            "<line x1=$x1 y1=$y1 x2=$x2 y2=$y2 stroke=\"$stroke\"${if (x1 == x2 && y1 == y2) " stroke-linecap=round" else ""} vector-effect=\"non-scaling-stroke\" style=\"stroke-width:$width\"/>",
+        )
         out.append("<div class=x style=\"${position(f)}\"><svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\">")
-        out.append("<line x1=0 x2=100 y1=${if (down) 0 else 100} y2=${if (down) 100 else 0} stroke=\"$stroke\" vector-effect=\"non-scaling-stroke\" style=\"stroke-width:${cq((line?.intAttr("w") ?: 9525).toDouble())}\"/></svg></div>")
+        draw(x.first, y.first, x.second, y.second, "max(1px,${cq(lineWidth)})")
+        // A line without length and with round ends is a dot.
+        if (line?.child("headEnd")?.attr("type") == "oval") draw(x.first, y.first, x.first, y.first, cq(lineWidth * 3))
+        if (line?.child("tailEnd")?.attr("type") == "oval") draw(x.second, y.second, x.second, y.second, cq(lineWidth * 3))
+        out.append("</svg></div>")
     }
 
     /** View box and SVG path for a freeform shape, or null if it uses arcs or formulas. */

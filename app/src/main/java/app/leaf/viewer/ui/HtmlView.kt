@@ -10,46 +10,15 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import app.leaf.viewer.doc.DOC_ORIGIN
-import app.leaf.viewer.doc.HtmlDocument
+import app.leaf.viewer.doc.LoadedDocument
 import java.io.ByteArrayInputStream
 import java.io.InputStream
-
-/** Text search in the page on screen. */
-@Stable
-class FindState {
-    internal var view: WebView? = null
-    var query by mutableStateOf("")
-        private set
-    var matches by mutableIntStateOf(0)
-        internal set
-    var active by mutableIntStateOf(0)
-        internal set
-
-    fun search(text: String) {
-        query = text
-        if (text.isEmpty()) clear() else view?.findAllAsync(text)
-    }
-
-    fun next(forward: Boolean) {
-        if (matches > 0) view?.findNext(forward)
-    }
-
-    fun clear() {
-        query = ""
-        matches = 0
-        active = 0
-        view?.clearMatches()
-    }
-}
+import kotlin.math.roundToInt
 
 /**
  * Shows a converted document. JavaScript stays off, and every request is answered from the
@@ -57,22 +26,25 @@ class FindState {
  */
 @Composable
 fun HtmlView(
-    document: HtmlDocument, page: Int, find: FindState, onLink: (Uri) -> Unit, onFailed: () -> Unit, modifier: Modifier = Modifier,
+    loaded: LoadedDocument.Html, find: HtmlFind, onLink: (Uri) -> Unit, onFailed: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val link by rememberUpdatedState(onLink)
     val failed by rememberUpdatedState(onFailed)
     AndroidView(
-        factory = { context -> createWebView(context, document, { link(it) }, { failed() }).also { view ->
+        factory = { context -> createWebView(context, loaded, { link(it) }, { failed() }).also { view ->
             find.view = view
             view.setFindListener { active, count, done ->
                 if (done) { find.active = if (count == 0) 0 else active + 1; find.matches = count }
             }
+            view.setOnScrollChangeListener { _, _, y, _, _ -> if (view.ready) loaded.offset = y.toFloat() / view.range.coerceAtLeast(1) }
         } },
         modifier = modifier,
         update = { view ->
-            val url = pageUrl(page)
+            val url = pageUrl(loaded.page)
             if (view.tag != url) {
+                if (view.tag != null) loaded.offset = 0f // Another sheet starts at its top.
                 view.tag = url
+                view.ready = false
                 find.clear()
                 view.loadUrl(url)
             }
@@ -84,12 +56,19 @@ fun HtmlView(
     )
 }
 
+private class PageView(context: Context) : WebView(context) {
+    /** Set once the page is laid out and back at the remembered position. */
+    var ready = false
+    val range get() = computeVerticalScrollRange()
+}
+
 private const val PAGE_PATH = "leaf-page/"
 private fun pageUrl(page: Int) = DOC_ORIGIN + PAGE_PATH + page
 
 @SuppressLint("ClickableViewAccessibility")
-private fun createWebView(context: Context, document: HtmlDocument, onLink: (Uri) -> Unit, onFailed: () -> Unit) =
-    WebView(context).apply {
+private fun createWebView(context: Context, loaded: LoadedDocument.Html, onLink: (Uri) -> Unit, onFailed: () -> Unit) =
+    PageView(context).apply {
+        val document = loaded.document
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         overScrollMode = WebView.OVER_SCROLL_NEVER
         with(settings) {
@@ -114,6 +93,16 @@ private fun createWebView(context: Context, document: HtmlDocument, onLink: (Uri
                 }
                 val data: InputStream? = try { document.resource(path) } catch (_: Exception) { null }
                 return if (data == null) notFound() else WebResourceResponse(imageType(path), null, data)
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) {
+                        if (ready || url != tag) return
+                        scrollTo(0, (loaded.offset * range).roundToInt())
+                        ready = true
+                    }
+                })
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
