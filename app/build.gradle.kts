@@ -3,13 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// To publish a release, raise appVersion in gradle.properties and push to main.
+// To publish a release, raise both values in gradle.properties and push to main.
 val appVersion = providers.gradleProperty("appVersion").get()
+val appVersionCode = providers.gradleProperty("appVersionCode").get().toInt()
 val versionParts = appVersion.split(".").map(String::toInt).also { parts ->
     require(parts.size == 3 && parts[1] < 100 && parts[2] < 100) { "appVersion must look like 1.2.3" }
 }
+// Written out in gradle.properties because F-Droid reads it as text and can't calculate it.
+(versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]).let {
+    require(appVersionCode == it) { "appVersionCode must be $it for version $appVersion" }
+}
 
-// Set by the release workflow. Without them, builds use the local debug key and don't look for updates.
+// Set by the release workflow. Without it, github builds use the local debug key and don't look for updates.
 val releaseKey: String? = System.getenv("LEAF_KEYSTORE")
 
 android {
@@ -19,12 +24,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.leaf.viewer"
+        applicationId = "io.github.tanvircf.leaf"
         minSdk = 26
         targetSdk = 37
-        versionCode = versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]
+        versionCode = appVersionCode
         versionName = appVersion
-        buildConfigField("boolean", "UPDATES", "false")
     }
 
     signingConfigs {
@@ -41,9 +45,29 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
-            buildConfigField("boolean", "UPDATES", "${releaseKey != null}")
+            signingConfig = releaseKey?.let { signingConfigs.getByName("release") }
         }
+    }
+
+    flavorDimensions += "store"
+    productFlavors {
+        // Published on GitHub Releases. Updates itself.
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "UPDATES", "${releaseKey != null}")
+            if (releaseKey == null) signingConfig = signingConfigs.getByName("debug")
+        }
+        // Built by F-Droid, which compares it with the signed copy on GitHub Releases. Without the key it stays
+        // unsigned. Nothing in it may depend on the key or the machine, or the two no longer match.
+        create("fdroid") {
+            dimension = "store"
+        }
+    }
+
+    // An encrypted list of libraries that only Google can read. F-Droid rejects APKs that contain it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

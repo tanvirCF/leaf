@@ -15,7 +15,9 @@ internal class Release(val versionCode: Int, val versionName: String, val size: 
     fun matches(file: File): Boolean = file.length() == size && sha256(file) == sha256
 
     companion object {
-        const val LATEST = "$REPOSITORY/releases/latest/download/update.properties"
+        // Up to 1.2.0 the app had another ID and read update.properties. Those copies can't install newer versions,
+        // so releases no longer contain that file.
+        const val LATEST = "$REPOSITORY/releases/latest/download/leaf.properties"
         private const val MAX_SIZE = 100L * 1024 * 1024
         private val version = Regex("\\d{1,4}\\.\\d{1,2}\\.\\d{1,2}")
         private val hash = Regex("[0-9a-f]{64}")

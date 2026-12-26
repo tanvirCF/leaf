@@ -17,9 +17,9 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home screen with a list of recent files"></td>
-    <td align="center"><img src="docs/screenshots/pdf.png" width="240" alt="A PDF with its page number"></td>
-    <td align="center"><img src="docs/screenshots/word.png" width="240" alt="A Word document with a picture, lists and a table"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="240" alt="Home screen with a list of recent files"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_pdf.png" width="240" alt="A PDF with its page number"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_word.png" width="240" alt="A Word document with a picture, lists and a table"></td>
   </tr>
   <tr>
     <td align="center">Recent files</td>
@@ -27,9 +27,9 @@
     <td align="center">Word</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/excel.png" width="240" alt="An Excel sheet with column and row headings"></td>
-    <td align="center"><img src="docs/screenshots/powerpoint.png" width="240" alt="PowerPoint slides in one scrolling list"></td>
-    <td align="center"><img src="docs/screenshots/dark.png" width="240" alt="The Word document in dark mode"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_excel.png" width="240" alt="An Excel sheet with column and row headings"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_powerpoint.png" width="240" alt="PowerPoint slides in one scrolling list"></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_dark.png" width="240" alt="The Word document in dark mode"></td>
   </tr>
   <tr>
     <td align="center">Excel</td>
@@ -67,29 +67,41 @@ downloads the update and shows an **Update** button on the home screen. Android 
 first update; later ones can install without asking (Android 12 and later). This is the only thing Leaf uses the
 internet for.
 
+The F-Droid version has no updater and no internet permission, because F-Droid installs its updates.
+
+Versions up to 1.2.0 had another app ID, `app.leaf.viewer`, and can't update to newer ones. Install the new version,
+then uninstall the old one.
+
 ## Build
 
 Needs JDK 21 and the Android SDK (platform 37.2). Set `sdk.dir` in `local.properties`, then:
 
-    ./gradlew testDebugUnitTest assembleRelease
+    ./gradlew testGithubDebugUnitTest assembleRelease
 
-The APK is written to `app/build/outputs/apk/release/`. Local builds are signed with your debug key and don't look
-for updates.
+This writes two APKs to `app/build/outputs/apk/`:
+
+- `github/release/` is the version for GitHub Releases. Local builds are signed with your debug key and don't look for updates.
+- `fdroid/release/` is the version for F-Droid. Local builds are unsigned.
 
 ## Release
 
-1. Raise `appVersion` in `gradle.properties`, for example to `1.3.0`.
-2. Commit and push to `main`.
+1. Raise `appVersion` and `appVersionCode` in `gradle.properties`, for example to `1.3.0` and `10300`.
+2. Describe the changes in `fastlane/metadata/android/en-US/changelogs/10300.txt`, in at most 500 characters.
+3. Commit and push to `main`.
 
-GitHub Actions runs the tests, builds and signs the APK, and publishes the release. Pushes that don't change the
+GitHub Actions runs the tests, builds and signs both APKs, and publishes the release. Pushes that don't change the
 version are only tested. Signing uses the repository secrets `LEAF_KEYSTORE_BASE64` and `LEAF_KEYSTORE_PASSWORD`.
 Every release has to use the same key, or Android rejects the update.
+
+F-Droid builds `Leaf-<version>-fdroid.apk` again from the tagged commit and only publishes it if the result is
+identical. The workflow checks this before each release.
 
 ## Code
 
 - `doc/` turns files into something to show. Office and text formats become HTML; PDFs use Android's `PdfRenderer`, through `PdfEngine`.
 - `ui/` holds the Compose screens. HTML is shown in a WebView with JavaScript off.
-- `update/` finds, downloads and installs new versions.
+- `update/` finds, downloads and installs new versions. Only the `github` flavor contains it.
+- `fastlane/` holds the text and pictures for the F-Droid page.
 
 ## License
 

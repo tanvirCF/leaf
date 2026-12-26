@@ -1,0 +1,21 @@
+Leaf is a small document viewer. It has no ads or accounts, and your documents never leave the phone.
+
+<b>Formats</b>
+<ul>
+<li>PDF: continuous scrolling, zoom, search, text copying, links, go to page, password-protected files</li>
+<li>Word (DOCX): text that fits the screen, with styles, lists, tables, images, links and footnotes</li>
+<li>Excel (XLSX): one tab per sheet, number and date formats, merged cells</li>
+<li>PowerPoint (PPTX): slides with theme colours, text, shapes, pictures and tables</li>
+<li>Markdown, CSV and plain text</li>
+</ul>
+
+Leaf reopens recent files where you stopped reading. Dark mode follows the system.
+
+In PDFs, search, copying, links and passwords need Android 15, or Android 12 to 14 with recent Google Play system updates. Passwords are never stored.
+
+<b>Not supported</b>
+<ul>
+<li>Editing</li>
+<li>Old .doc, .xls and .ppt files, and password-protected Office files</li>
+<li>Charts, SmartArt, EMF and WMF pictures, and Word headers and footers</li>
+</ul>

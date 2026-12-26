@@ -1,0 +1,4 @@
+- Search, select and copy text in PDFs, follow links and open password-protected files
+- Go to a page by number
+- Recent files reopen where you stopped reading
+- PowerPoint lines stored as shapes are now drawn

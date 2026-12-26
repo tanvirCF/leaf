@@ -23,13 +23,6 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-sealed interface UpdateState {
-    /** Up to date, or still looking. */
-    data object None : UpdateState
-    class Ready(val versionName: String, val failed: Boolean = false) : UpdateState
-    class Installing(val versionName: String) : UpdateState
-}
-
 /**
  * Finds new versions on GitHub Releases, downloads them, and hands them to Android to install.
  * Android refuses an update that isn't signed with the same key as the installed app.

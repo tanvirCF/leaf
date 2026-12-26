@@ -27,7 +27,7 @@ jobs:
       - name: Install the Android platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
       - name: Test and build
-        run: ./gradlew testDebugUnitTest assembleRelease --console=plain
+        run: ./gradlew testGithubDebugUnitTest assembleRelease --console=plain
 
   # Publishes a release when appVersion in gradle.properties has no release yet.
   release:
@@ -65,7 +65,14 @@ jobs:
       - name: Install the Android platform
         if: steps.version.outputs.new
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-      - name: Build the signed APK
+      # Without the key, like F-Droid does it.
+      - name: Build the unsigned F-Droid APK
+        if: steps.version.outputs.new
+        run: |
+          ./gradlew assembleFdroidRelease --no-build-cache --console=plain
+          cp app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk "$RUNNER_TEMP/unsigned.apk"
+          ./gradlew clean --console=plain
+      - name: Build the signed APKs
         if: steps.version.outputs.new
         env:
           KEYSTORE_BASE64: ${{ secrets.LEAF_KEYSTORE_BASE64 }}
@@ -74,7 +81,7 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$LEAF_KEYSTORE"
           # The configuration cache would write the password to disk.
-          ./gradlew assembleRelease --no-configuration-cache --console=plain
+          ./gradlew assembleRelease --no-build-cache --no-configuration-cache --console=plain
           rm "$LEAF_KEYSTORE"
       - name: Prepare the release files
         if: steps.version.outputs.new
@@ -83,9 +90,14 @@ jobs:
         run: |
           tools="$ANDROID_HOME/build-tools/37.0.0"
           apk="Leaf-$VERSION.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$apk"
-          "$tools/apksigner" verify --print-certs "$apk" | grep -q "SHA-256 digest: $CERTIFICATE_SHA256" \
-            || { echo "::error::The APK is not signed with the release key."; exit 1; }
+          fdroid="Leaf-$VERSION-fdroid.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "$apk"
+          cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "$fdroid"
+          for file in "$apk" "$fdroid"; do
+            "$tools/apksigner" verify --print-certs "$file" | grep -q "SHA-256 digest: $CERTIFICATE_SHA256" \
+              || { echo "::error::$file is not signed with the release key."; exit 1; }
+          done
+          python3 .github/same_apk.py "$fdroid" "$RUNNER_TEMP/unsigned.apk"
           code=$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p")
           # Installed copies of Leaf read this file to find updates.
           {
@@ -93,12 +105,12 @@ jobs:
             echo "versionName=$VERSION"
             echo "size=$(stat -c %s "$apk")"
             echo "sha256=$(sha256sum "$apk" | cut -d' ' -f1)"
-          } | tee update.properties
+          } | tee leaf.properties
       - name: Publish the release
         if: steps.version.outputs.new
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.name }}
         run: |
-          gh release create "v$VERSION" "Leaf-$VERSION.apk" update.properties \
+          gh release create "v$VERSION" "Leaf-$VERSION.apk" "Leaf-$VERSION-fdroid.apk" leaf.properties \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Leaf $VERSION" --generate-notes
