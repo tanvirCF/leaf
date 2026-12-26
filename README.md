@@ -13,6 +13,12 @@
   <a href="https://github.com/tanvirCF/leaf/releases/latest"><b>Download the latest APK</b></a>
 </p>
 
+<p align="center">
+  <a href="docs/leaf.mp4"><img src="docs/leaf.webp" width="800" alt="Leaf opening Word, PDF, Excel and PowerPoint files, finding a line and switching to dark mode"></a>
+  <br>
+  <a href="docs/leaf.mp4">Watch the video with sound</a> (32 seconds)
+</p>
+
 ## Screenshots
 
 <p align="center">
@@ -53,6 +59,8 @@ When Leaf starts, it looks for a new version on this repository's Releases page,
 downloads the update and shows an **Update** button on the home screen. Android asks you to allow and confirm the
 first update; later ones can install without asking (Android 12 and later). This is the only thing Leaf uses the
 internet for.
+
+Each release has two APKs. Download `Leaf-<version>.apk`; the one ending in `-fdroid.apk` is for F-Droid.
 
 The F-Droid version has no updater and no internet permission, because F-Droid installs its updates.
 

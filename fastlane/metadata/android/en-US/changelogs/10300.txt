@@ -1,0 +1,2 @@
+- Leaf has a new app ID, so it installs next to version 1.2.0 and older. Uninstall the old one afterwards. The list of recent files starts empty.
+- A version for F-Droid, without the built-in updater and without internet permission
