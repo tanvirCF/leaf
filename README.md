@@ -15,28 +15,15 @@
 
 ## Screenshots
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="240" alt="Home screen with a list of recent files"></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_pdf.png" width="240" alt="A PDF with its page number"></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_word.png" width="240" alt="A Word document with a picture, lists and a table"></td>
-  </tr>
-  <tr>
-    <td align="center">Recent files</td>
-    <td align="center">PDF</td>
-    <td align="center">Word</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_excel.png" width="240" alt="An Excel sheet with column and row headings"></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_powerpoint.png" width="240" alt="PowerPoint slides in one scrolling list"></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_dark.png" width="240" alt="The Word document in dark mode"></td>
-  </tr>
-  <tr>
-    <td align="center">Excel</td>
-    <td align="center">PowerPoint</td>
-    <td align="center">Dark mode</td>
-  </tr>
-</table>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="24%" alt="Home screen with a list of recent files">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_pdf.png" width="24%" alt="A PDF with its page number">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_word.png" width="24%" alt="A Word document with a picture, a list and a table">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_excel.png" width="24%" alt="An Excel sheet with column and row headings">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_powerpoint.png" width="24%" alt="PowerPoint slides in one scrolling list">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_search.png" width="24%" alt="A search result highlighted in a Word document">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_dark.png" width="24%" alt="The Word document in dark mode">
+</p>
 
 ## Formats
 
